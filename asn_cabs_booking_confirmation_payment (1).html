@@ -1,0 +1,1395 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASN Cabs — Booking Confirmation &amp; Payment</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Galada&amp;family=Inter:wght@400;500&amp;family=Manrope:wght@400;500;600;700&amp;family=Outfit:wght@300;400;500;600&amp;family=Playfair+Display:ital,wght@0,400..900;1,400..900&amp;display=swap" rel="stylesheet">
+    <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&amp;display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style data-stitch-css-vh="ee32d090d63e4f8d===
+        :root {
+            --bg-inner: #066357;
+            --bg-mid: #033b2d;
+            --bg-outer: #011411;
+            --text-color: #ffffff;
+            --muted-color: rgba(255, 255, 255, 0.72);
+            --glass-bg: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.16);
+            --pink-accent: #fbcfe8;
+            --pink-ink: #011d17;
+            --neon-green: #39FF14;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 50% 28%, var(--bg-inner) 0%, var(--bg-mid) 52%, var(--bg-outer) 100%);
+            min-height: 100vh;
+            position: relative;
+            color: var(--text-color);
+            font-family: &#39;Outfit&#39;, &#39;Inter&#39;, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            transition: background 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Atmospheric Bubbles */
+        #bubbles-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bubble-img {
+            position: absolute;
+            pointer-events: none;
+        }
+
+        @keyframes floatUpImg {
+            0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+            12% { opacity: 0.26; }
+            88% { opacity: 0.26; }
+            100% { transform: translateY(-110vh) translateX(28px) rotate(360deg); opacity: 0; }
+        }
+
+        /* Glassmorphism Header */
+        .header {
+            position: relative;
+            z-index: 10;
+            padding: 20px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #ffffff;
+            font-family: &#39;Playfair Display&#39;, Georgia, serif;
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+
+        .nav.glass {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px;
+            border-radius: 9999px;
+            background: rgba(2, 18, 16, 0.72);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        .nav-item {
+            padding: 7px 16px;
+            border-radius: 9999px;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-family: &#39;Manrope&#39;, sans-serif;
+            font-size: 0.84rem;
+            font-weight: 500;
+            transition: all 0.22s ease;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: var(--pink-accent);
+            color: var(--pink-ink);
+            font-weight: 600;
+        }
+
+        .theme-switcher {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px;
+            border-radius: 9999px;
+            background: rgba(2, 18, 16, 0.72);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(16px);
+        }
+
+        .theme-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 9999px;
+            border: none;
+            background: transparent;
+            color: #ffffff;
+            font-family: &#39;Manrope&#39;, sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .theme-pill.active {
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        .swatch {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* Main Confirmation &amp; Payment Shell */
+        .confirm-shell {
+            position: relative;
+            z-index: 5;
+            max-width: 1160px;
+            margin: 4px auto 48px;
+            padding: 0 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .confirm-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .confirm-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 18px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(2, 18, 16, 0.72);
+            color: #ffffff;
+            font-family: &#39;Manrope&#39;, sans-serif;
+            font-size: 0.86rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.22s ease;
+        }
+
+        .confirm-back-btn:hover {
+            background: var(--pink-accent);
+            color: var(--pink-ink);
+            border-color: var(--pink-accent);
+        }
+
+        .confirm-ref-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 9999px;
+            background: rgba(57, 255, 20, 0.12);
+            border: 1px solid rgba(57, 255, 20, 0.45);
+            color: var(--neon-green);
+            font-family: &#39;Manrope&#39;, sans-serif;
+            font-size: 0.84rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .confirm-hero {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .confirm-title {
+            font-family: &#39;Playfair Display&#39;, Georgia, serif;
+            font-size: clamp(2rem, 3.2vw, 2.75rem);
+            font-weight: 400;
+            line-height: 1.1;
+        }
+
+        .confirm-subtitle {
+            font-family: &#39;Outfit&#39;, sans-serif;
+            font-size: 0.96rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .confirm-grid {
+            display: grid;
+            grid-template-columns: 1.18fr 0.82fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .confirm-card {
+            background: rgba(4, 18, 16, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 24px;
+            padding: 24px 26px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        }
+
+        .confirm-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .confirm-card-title {
+            font-family: &#39;Playfair Display&#39;, Georgia, serif;
+            font-size: 1.3rem;
+            font-weight: 400;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 9999px;
+            font-family: &#39;Manrope&#39;, sans-serif;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            background: rgba(251, 207, 232, 0.16);
+            border: 1px solid rgba(251, 207, 232, 0.45);
+            color: var(--pink-accent);
+        }
+
+        .status-badge.paid {
+            background: rgba(57, 255, 20, 0.15);
+            border-color: rgba(57, 255, 20, 0.5);
+            color: var(--neon-green);
+        }
+
+        .ticket-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px 18px;
+        }
+
+        .ticket-item {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .ticket-item.full {
+            grid-column: 1 / -1;
+        }
+
+        .ticket-label {
+            font-family: &#39;Outfit&#39;, sans-serif;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: rgba(255, 255, 255, 0.58);
+        }
+
+        .ticket-value {
+            font-family: &#39;Manrope&#39;, sans-serif;
+            font-size: 0.94rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .ticket-value.accent {
+            color: var(--neon-green);
+            font-size: 1.18rem;
+        }
+
+        .future-perks-box {
+            margin-top: 18px;
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .future-perks-title {
+            font-family: &#39;Manrope&#39;, sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--pink-accent);
+            margin-bottom: 8px;
+        }
+
+        .future-perks-list {
+            padding-left: 18px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 14px;
+            font-family: &#39;Outfit&#39;, sans-serif;
+            font-size: 0.83rem;
+            color: rgba(255, 255, 255, 0.86);
+        }
+
+        .dispatch-banners {
+            margin-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .dispatch-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 14px;
+            background: rgba(57, 255, 20, 0.08);
+            border: 1px solid rgba(57, 255, 20, 0.28);
+            font-family: &#39;Outfit&#39;, sans-serif;
+            font-size: 0.84rem;
+            color: #eaffea;
+        }
+
+        .dispatch-link {
+            color: var(--pink-accent);
+            font-family: &#39;Manrope&#39;, sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .dispatch-link:hover {
+            text-decoration: underline;
+        }
+
+        .payment-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+            text-align: left;
+            padding: 12px 14px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .payment-option:hover,
+        .payment-option.active {
+            background: rgba(251, 207, 232, 0.14);
+            border-color: var(--pink-accent);
+        }
+
+        .payment-option-title {
+            font-family: &#39;Manrope&#39;, sans-serif;
+            font-size: 0.92rem;
+            font-weight: 600;
+            display: block;
+        }
+
+        .payment-option-sub {
+            font-family: &#39;Outfit&#39;, sans-serif;
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .payment-radio {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .payment-option.active .payment-radio {
+            border-color: var(--pink-accent);
+        }
+
+        .payment-option.active .payment-radio::after {
+            content: &#39;&#39;;
+            position: absolute;
+            inset: 3px;
+            border-radius: 50%;
+            background: var(--pink-accent);
+        }
+
+        .payment-detail-box {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            font-family: &#39;Outfit&#39;, sans-serif;
+            font-size: 0.84rem;
+            color: rgba(255, 255, 255, 0.86);
+        }
+
+        .confirm-actions {
+            margin-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .confirm-pay-btn {
+            width: 100%;
+            padding: 13px 20px;
+            border-radius: 9999px;
+            border: none;
+            background: var(--pink-accent);
+            color: var(--pink-ink);
+            font-family: &#39;Manrope&#39;, sans-serif;
+            font-size: 0.94rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .confirm-pay-btn:hover {
+            opacity: 0.94;
+            transform: translateY(-1px);
+        }
+
+        .confirm-email-btn {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 18px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.07);
+            color: #ffffff;
+            font-family: &#39;Manrope&#39;, sans-serif;
+            font-size: 0.86rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .confirm-email-btn:hover {
+            border-color: var(--pink-accent);
+            color: var(--pink-accent);
+        }
+
+        .payment-status-msg {
+            margin-top: 10px;
+            font-family: &#39;Outfit&#39;, sans-serif;
+            font-size: 0.84rem;
+            color: var(--neon-green);
+            min-height: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .nav.glass { display: none; }
+            .confirm-grid { grid-template-columns: 1fr; }
+            .ticket-grid, .future-perks-list { grid-template-columns: 1fr; }
+        }
+    ">
+        :root {
+            --bg-inner: #066357;
+            --bg-mid: #033b2d;
+            --bg-outer: #011411;
+            --text-color: #ffffff;
+            --muted-color: rgba(255, 255, 255, 0.72);
+            --glass-bg: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.16);
+            --pink-accent: #fbcfe8;
+            --pink-ink: #011d17;
+            --neon-green: #39FF14;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 50% 28%, var(--bg-inner) 0%, var(--bg-mid) 52%, var(--bg-outer) 100%);
+            min-height: 1024px;
+            position: relative;
+            color: var(--text-color);
+            font-family: 'Outfit', 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            transition: background 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Atmospheric Bubbles */
+        #bubbles-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bubble-img {
+            position: absolute;
+            pointer-events: none;
+        }
+
+        @keyframes floatUpImg {
+            0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+            12% { opacity: 0.26; }
+            88% { opacity: 0.26; }
+            100% { transform: translateY(-1126px) translateX(28px) rotate(360deg); opacity: 0; }
+        }
+
+        /* Glassmorphism Header */
+        .header {
+            position: relative;
+            z-index: 10;
+            padding: 20px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #ffffff;
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+
+        .nav.glass {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px;
+            border-radius: 9999px;
+            background: rgba(2, 18, 16, 0.72);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        .nav-item {
+            padding: 7px 16px;
+            border-radius: 9999px;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-family: 'Manrope', sans-serif;
+            font-size: 0.84rem;
+            font-weight: 500;
+            transition: all 0.22s ease;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: var(--pink-accent);
+            color: var(--pink-ink);
+            font-weight: 600;
+        }
+
+        .theme-switcher {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px;
+            border-radius: 9999px;
+            background: rgba(2, 18, 16, 0.72);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(16px);
+        }
+
+        .theme-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 9999px;
+            border: none;
+            background: transparent;
+            color: #ffffff;
+            font-family: 'Manrope', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .theme-pill.active {
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        .swatch {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* Main Confirmation & Payment Shell */
+        .confirm-shell {
+            position: relative;
+            z-index: 5;
+            max-width: 1160px;
+            margin: 4px auto 48px;
+            padding: 0 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .confirm-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .confirm-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 18px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(2, 18, 16, 0.72);
+            color: #ffffff;
+            font-family: 'Manrope', sans-serif;
+            font-size: 0.86rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.22s ease;
+        }
+
+        .confirm-back-btn:hover {
+            background: var(--pink-accent);
+            color: var(--pink-ink);
+            border-color: var(--pink-accent);
+        }
+
+        .confirm-ref-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 9999px;
+            background: rgba(57, 255, 20, 0.12);
+            border: 1px solid rgba(57, 255, 20, 0.45);
+            color: var(--neon-green);
+            font-family: 'Manrope', sans-serif;
+            font-size: 0.84rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .confirm-hero {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .confirm-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: clamp(2rem, 3.2vw, 2.75rem);
+            font-weight: 400;
+            line-height: 1.1;
+        }
+
+        .confirm-subtitle {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.96rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .confirm-grid {
+            display: grid;
+            grid-template-columns: 1.18fr 0.82fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .confirm-card {
+            background: rgba(4, 18, 16, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 24px;
+            padding: 24px 26px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        }
+
+        .confirm-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .confirm-card-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.3rem;
+            font-weight: 400;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 9999px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            background: rgba(251, 207, 232, 0.16);
+            border: 1px solid rgba(251, 207, 232, 0.45);
+            color: var(--pink-accent);
+        }
+
+        .status-badge.paid {
+            background: rgba(57, 255, 20, 0.15);
+            border-color: rgba(57, 255, 20, 0.5);
+            color: var(--neon-green);
+        }
+
+        .ticket-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px 18px;
+        }
+
+        .ticket-item {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .ticket-item.full {
+            grid-column: 1 / -1;
+        }
+
+        .ticket-label {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: rgba(255, 255, 255, 0.58);
+        }
+
+        .ticket-value {
+            font-family: 'Manrope', sans-serif;
+            font-size: 0.94rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .ticket-value.accent {
+            color: var(--neon-green);
+            font-size: 1.18rem;
+        }
+
+        .future-perks-box {
+            margin-top: 18px;
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .future-perks-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--pink-accent);
+            margin-bottom: 8px;
+        }
+
+        .future-perks-list {
+            padding-left: 18px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 14px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.83rem;
+            color: rgba(255, 255, 255, 0.86);
+        }
+
+        .dispatch-banners {
+            margin-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .dispatch-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 14px;
+            background: rgba(57, 255, 20, 0.08);
+            border: 1px solid rgba(57, 255, 20, 0.28);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.84rem;
+            color: #eaffea;
+        }
+
+        .dispatch-link {
+            color: var(--pink-accent);
+            font-family: 'Manrope', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .dispatch-link:hover {
+            text-decoration: underline;
+        }
+
+        .payment-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+            text-align: left;
+            padding: 12px 14px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .payment-option:hover,
+        .payment-option.active {
+            background: rgba(251, 207, 232, 0.14);
+            border-color: var(--pink-accent);
+        }
+
+        .payment-option-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 600;
+            display: block;
+        }
+
+        .payment-option-sub {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .payment-radio {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .payment-option.active .payment-radio {
+            border-color: var(--pink-accent);
+        }
+
+        .payment-option.active .payment-radio::after {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            border-radius: 50%;
+            background: var(--pink-accent);
+        }
+
+        .payment-detail-box {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.84rem;
+            color: rgba(255, 255, 255, 0.86);
+        }
+
+        .confirm-actions {
+            margin-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .confirm-pay-btn {
+            width: 100%;
+            padding: 13px 20px;
+            border-radius: 9999px;
+            border: none;
+            background: var(--pink-accent);
+            color: var(--pink-ink);
+            font-family: 'Manrope', sans-serif;
+            font-size: 0.94rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .confirm-pay-btn:hover {
+            opacity: 0.94;
+            transform: translateY(-1px);
+        }
+
+        .confirm-email-btn {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 18px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.07);
+            color: #ffffff;
+            font-family: 'Manrope', sans-serif;
+            font-size: 0.86rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .confirm-email-btn:hover {
+            border-color: var(--pink-accent);
+            color: var(--pink-accent);
+        }
+
+        .payment-status-msg {
+            margin-top: 10px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.84rem;
+            color: var(--neon-green);
+            min-height: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .nav.glass { display: none; }
+            .confirm-grid { grid-template-columns: 1fr; }
+            .ticket-grid, .future-perks-list { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="bubbles-container"></div>
+
+    <header class="header">
+        <a href="index.html" class="logo">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"></circle>
+                <path d="M12 7V17M7 12H17" stroke="#fbcfe8" stroke-width="1.8" stroke-linecap="round"></path>
+            </svg>
+            <span>ASN Cabs</span>
+        </a>
+        <nav class="nav glass" aria-label="Primary Navigation">
+            <a href="index.html" class="nav-item">Home</a>
+            <a href="../82960d4be3a94df8acdc54cc9c661c6c-v2-desktop/EditorialShowcaseDesktop.html#fleet-section" class="nav-item">Fleet</a>
+            <a href="../82960d4be3a94df8acdc54cc9c661c6c-v2-desktop/EditorialShowcaseDesktop.html#tours-section" class="nav-item">Tours</a>
+            <a href="../82960d4be3a94df8acdc54cc9c661c6c-v2-desktop/OwnerCommandPortal.html" class="nav-item">Owner Portal</a>
+        </nav>
+        <div class="header-actions">
+            <div class="theme-switcher" role="group" aria-label="Color Theme">
+                <button type="button" class="theme-pill active" data-theme="emerald">
+                    <span class="swatch" style="background: #0b8a78;"></span>Emerald
+                </button>
+                <button type="button" class="theme-pill" data-theme="midnight">
+                    <span class="swatch" style="background: #0b4f8a;"></span>Midnight
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="confirm-shell">
+        <div class="confirm-topbar">
+            <a href="index.html" class="confirm-back-btn">← Back to Booking Page</a>
+            <div id="confirm-ref-pill" class="confirm-ref-pill">TICKET #ASN-4829 · CONFIRMED</div>
+        </div>
+
+        <div class="confirm-hero">
+            <h1 class="confirm-title">Your Ride Ticket &amp; Payment</h1>
+            <p class="confirm-subtitle">Your confirmation ticket has been dispatched to the Owner Portal and emailed with all future trip details to your registered number and email.</p>
+        </div>
+
+        <div class="confirm-grid">
+            <!-- Left: Official Confirmation Ticket & All Future Trip Details -->
+            <section class="confirm-card" aria-label="Confirmation Ticket">
+                <div class="confirm-card-head">
+                    <h2 class="confirm-card-title">Official Confirmation Ticket</h2>
+                    <span id="confirm-pay-badge" class="status-badge">Payment Pending</span>
+                </div>
+
+                <div class="ticket-grid">
+                    <div class="ticket-item">
+                        <span class="ticket-label">Guest Name</span>
+                        <span id="tk-guest" class="ticket-value">Aarav Mehta</span>
+                    </div>
+                    <div class="ticket-item">
+                        <span class="ticket-label">Registered Phone</span>
+                        <span id="tk-phone" class="ticket-value">+91 98110 45210</span>
+                    </div>
+                    <div class="ticket-item">
+                        <span class="ticket-label">Customer Email</span>
+                        <span id="tk-email" class="ticket-value">aarav.mehta@example.com</span>
+                    </div>
+                    <div class="ticket-item">
+                        <span class="ticket-label">Pickup Date &amp; Time</span>
+                        <span id="tk-schedule" class="ticket-value">Today • Immediate</span>
+                    </div>
+                    <div class="ticket-item full">
+                        <span class="ticket-label">Pickup Location</span>
+                        <span id="tk-pickup" class="ticket-value">Connaught Place Circle, New Delhi</span>
+                    </div>
+                    <div class="ticket-item full">
+                        <span class="ticket-label">Drop-off Destination</span>
+                        <span id="tk-dropoff" class="ticket-value">Indira Gandhi Intl Airport (T3), Delhi</span>
+                    </div>
+                    <div class="ticket-item">
+                        <span class="ticket-label">Distance &amp; Est. Time</span>
+                        <span id="tk-distance" class="ticket-value">22 km · 40 mins</span>
+                    </div>
+                    <div class="ticket-item">
+                        <span class="ticket-label">Vehicle Class &amp; Trip</span>
+                        <span id="tk-vehicle" class="ticket-value">SUV (Fortuner) · Airport Transfer</span>
+                    </div>
+                    <div class="ticket-item">
+                        <span class="ticket-label">Passengers &amp; Luggage</span>
+                        <span id="tk-passengers" class="ticket-value">1–3 Guests · 2 Bags</span>
+                    </div>
+                    <div class="ticket-item">
+                        <span class="ticket-label">Total Fare (Zero Surge)</span>
+                        <span id="tk-fare" class="ticket-value accent">₹890</span>
+                    </div>
+                </div>
+
+                <div class="future-perks-box">
+                    <h3 class="future-perks-title">Included Future Trip Details &amp; Guarantees</h3>
+                    <ul class="future-perks-list">
+                        <li>Zero Surge Pricing Locked</li>
+                        <li>60-Min Free Pickup Wait Time</li>
+                        <li>Free Reschedule up to 2h Prior</li>
+                        <li>24/7 Support: +91 11 4000 8899</li>
+                        <li>Live Flight / Gate Sync Included</li>
+                        <li>GST Invoice Ready on Completion</li>
+                    </ul>
+                </div>
+
+                <div class="dispatch-banners">
+                    <div class="dispatch-banner">
+                        <span id="tk-owner-dispatch">Confirmation ticket #ASN-4829 sent to ASN Cabs Owner Portal</span>
+                        <a href="../82960d4be3a94df8acdc54cc9c661c6c-v2-desktop/OwnerCommandPortal.html" class="dispatch-link">Open Owner Portal →</a>
+                    </div>
+                    <div class="dispatch-banner">
+                        <span id="tk-customer-dispatch">E-ticket &amp; all future trip details sent to aarav.mehta@example.com and registered number +91 98110 45210</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right: Interactive Payment Options -->
+            <section class="confirm-card" aria-label="Payment Options">
+                <div class="confirm-card-head">
+                    <h2 class="confirm-card-title">Choose Payment Option</h2>
+                    <span id="pay-selected-label" class="status-badge">UPI Instant</span>
+                </div>
+
+                <div class="payment-options" role="radiogroup" aria-label="Payment Methods">
+                    <button type="button" class="payment-option active" data-method="UPI Instant" data-detail="Pay via GPay, PhonePe, or Paytm to UPI ID: asncabs@okicici — zero convenience fee.">
+                        <span>
+                            <span class="payment-option-title">UPI Instant (GPay / PhonePe / Paytm)</span>
+                            <span class="payment-option-sub">UPI ID: asncabs@okicici · Instant Receipt</span>
+                        </span>
+                        <span class="payment-radio"></span>
+                    </button>
+                    <button type="button" class="payment-option" data-method="Credit / Debit Card" data-detail="Visa, Mastercard, RuPay &amp; Amex accepted via 256-bit encrypted checkout.">
+                        <span>
+                            <span class="payment-option-title">Credit / Debit Card</span>
+                            <span class="payment-option-sub">Visa · Mastercard · RuPay · 256-bit SSL</span>
+                        </span>
+                        <span class="payment-radio"></span>
+                    </button>
+                    <button type="button" class="payment-option" data-method="Net Banking" data-detail="Direct bank transfer supported for HDFC, ICICI, SBI, Axis &amp; Kotak Mahindra.">
+                        <span>
+                            <span class="payment-option-title">Net Banking</span>
+                            <span class="payment-option-sub">HDFC · ICICI · SBI · Axis · All Major Banks</span>
+                        </span>
+                        <span class="payment-radio"></span>
+                    </button>
+                    <button type="button" class="payment-option" data-method="Pay on Pickup" data-detail="Settle via Cash or UPI QR directly at pickup with your confirmation ticket.">
+                        <span>
+                            <span class="payment-option-title">Pay on Pickup (Cash / UPI)</span>
+                            <span class="payment-option-sub">Zero advance required · Lock fare now</span>
+                        </span>
+                        <span class="payment-radio"></span>
+                    </button>
+                </div>
+
+                <div id="payment-detail-box" class="payment-detail-box">
+                    Pay via GPay, PhonePe, or Paytm to UPI ID: asncabs@okicici — zero convenience fee.
+                </div>
+
+                <div class="confirm-actions">
+                    <button type="button" id="complete-payment-btn" class="confirm-pay-btn">Complete Payment &amp; Issue Ticket</button>
+                    <a id="send-email-btn" href="#" class="confirm-email-btn">Open E-Ticket Email with All Future Details</a>
+                </div>
+                <p id="payment-status-msg" class="payment-status-msg" aria-live="polite"></p>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Theme switcher
+            const themePills = document.querySelectorAll('.theme-pill');
+            themePills.forEach(pill => {
+                pill.addEventListener('click', () => {
+                    themePills.forEach(p => p.classList.remove('active'));
+                    pill.classList.add('active');
+                    const mode = pill.dataset.theme;
+                    const targetColors = mode === 'midnight'
+                        ? { inner: '#0b4f8a', mid: '#04294e', outer: '#010c14' }
+                        : { inner: '#0b8a78', mid: '#044e3b', outer: '#011411' };
+                    if (typeof gsap !== 'undefined') {
+                        gsap.to(document.body, {
+                            '--bg-inner': targetColors.inner,
+                            '--bg-mid': targetColors.mid,
+                            '--bg-outer': targetColors.outer,
+                            duration: 1.4,
+                            ease: 'power2.inOut'
+                        });
+                    }
+                });
+            });
+
+            // Bubbles generator
+            const bubblesContainer = document.getElementById('bubbles-container');
+            function createBubble() {
+                if (!bubblesContainer) return;
+                const bubble = document.createElement('img');
+                bubble.src = 'https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/bubble.png';
+                bubble.alt = '';
+                bubble.className = 'bubble-img';
+                bubble.style.width = `${Math.random() * 18 + 10}px`;
+                bubble.style.height = 'auto';
+                bubble.style.left = `${Math.random() * 100}%`;
+                bubble.style.bottom = '-50px';
+                const duration = Math.random() * 6 + 5;
+                bubble.style.animation = `floatUpImg ${duration}s linear forwards`;
+                bubblesContainer.appendChild(bubble);
+                setTimeout(() => bubble.remove(), duration * 1000);
+            }
+            setInterval(createBubble, 520);
+
+            const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('asn_cabs_sync') : null;
+
+            const DEFAULT_TICKET = {
+                ref: '#ASN-4829',
+                customer: 'Aarav Mehta',
+                phone: '+91 98110 45210',
+                email: 'aarav.mehta@example.com',
+                tier: 'Airport Transfer',
+                passengers: '1–3 Guests · 2 Bags',
+                pickup: 'Connaught Place Circle, New Delhi',
+                dropoff: 'Indira Gandhi Intl Airport (T3), Delhi',
+                vehicle: 'SUV (Fortuner)',
+                distanceKm: '22 km',
+                estimatedTime: '40 mins',
+                schedule: 'Today • Immediate',
+                fare: '₹890',
+                paymentMethod: 'UPI Instant',
+                paymentStatus: 'Payment Pending',
+                status: 'Confirmed'
+            };
+
+            let activeTicket = DEFAULT_TICKET;
+            try {
+                const storedActive = JSON.parse(localStorage.getItem('asn_active_ticket') || 'null');
+                if (storedActive && storedActive.ref) {
+                    activeTicket = storedActive;
+                } else {
+                    const allBookings = JSON.parse(localStorage.getItem('asn_bookings') || '[]');
+                    if (allBookings.length > 0) activeTicket = { ...DEFAULT_TICKET, ...allBookings[0] };
+                }
+            } catch (_) {}
+
+            let selectedPaymentMethod = activeTicket.paymentMethod || 'UPI Instant';
+
+            const confirmRefPill = document.getElementById('confirm-ref-pill');
+            const confirmPayBadge = document.getElementById('confirm-pay-badge');
+            const paySelectedLabel = document.getElementById('pay-selected-label');
+            const paymentDetailBox = document.getElementById('payment-detail-box');
+            const completePaymentBtn = document.getElementById('complete-payment-btn');
+            const sendEmailBtn = document.getElementById('send-email-btn');
+            const paymentStatusMsg = document.getElementById('payment-status-msg');
+            const paymentOptionBtns = document.querySelectorAll('.payment-option');
+
+            const buildEmailHref = (ticket) => {
+                const subject = encodeURIComponent(`ASN Cabs Confirmation Ticket ${ticket.ref} — ${ticket.dropoff}`);
+                const body = encodeURIComponent(
+`ASN CABS — OFFICIAL CONFIRMATION TICKET & FUTURE TRIP DETAILS
+============================================================
+Booking Reference: ${ticket.ref}
+Booking Status: ${ticket.status}
+Payment Method: ${ticket.paymentMethod} (${ticket.paymentStatus})
+
+GUEST & CONTACT DETAILS
+-----------------------
+Guest Name: ${ticket.customer}
+Registered Phone: ${ticket.phone}
+Email Address: ${ticket.email}
+
+TRIP & ROUTE ITINERARY
+----------------------
+Pickup Location: ${ticket.pickup}
+Drop-off Destination: ${ticket.dropoff}
+Pickup Date & Time: ${ticket.schedule}
+Distance & Est. Time: ${ticket.distanceKm} · ${ticket.estimatedTime}
+Trip Type: ${ticket.tier}
+Vehicle Class: ${ticket.vehicle}
+Passengers & Luggage: ${ticket.passengers}
+Total Fare (Zero Surge): ${ticket.fare}
+
+INCLUDED FUTURE TRIP DETAILS & GUARANTEES
+-----------------------------------------
+- Zero Surge Pricing Locked
+- 60-Minute Free Pickup Wait Time
+- Live Flight / Gate Sync Included
+- Free Reschedule up to 2 Hours Prior
+- GST Invoice Issued Upon Trip Completion
+- 24/7 Concierge Support: +91 11 4000 8899
+
+This ticket has also been dispatched to the ASN Cabs Owner Portal and your registered phone number (${ticket.phone}).`
+                );
+                return `mailto:${encodeURIComponent(ticket.email)}?subject=${subject}&body=${body}`;
+            };
+
+            const renderTicket = (ticket) => {
+                if (confirmRefPill) confirmRefPill.textContent = `TICKET ${ticket.ref} · CONFIRMED`;
+                if (confirmPayBadge) {
+                    confirmPayBadge.textContent = ticket.paymentStatus || 'Payment Pending';
+                    confirmPayBadge.classList.toggle('paid', ticket.paymentStatus === 'Paid');
+                }
+                document.getElementById('tk-guest').textContent = ticket.customer;
+                document.getElementById('tk-phone').textContent = ticket.phone;
+                document.getElementById('tk-email').textContent = ticket.email;
+                document.getElementById('tk-schedule').textContent = ticket.schedule;
+                document.getElementById('tk-pickup').textContent = ticket.pickup;
+                document.getElementById('tk-dropoff').textContent = ticket.dropoff;
+                document.getElementById('tk-distance').textContent = `${ticket.distanceKm} · ${ticket.estimatedTime}`;
+                document.getElementById('tk-vehicle').textContent = `${ticket.vehicle} · ${ticket.tier}`;
+                document.getElementById('tk-passengers').textContent = ticket.passengers;
+                document.getElementById('tk-fare').textContent = ticket.fare;
+                document.getElementById('tk-owner-dispatch').textContent = `Confirmation ticket ${ticket.ref} sent to ASN Cabs Owner Portal`;
+                document.getElementById('tk-customer-dispatch').textContent = `E-ticket & all future trip details sent to ${ticket.email} and registered number ${ticket.phone}`;
+                if (sendEmailBtn) sendEmailBtn.href = buildEmailHref(ticket);
+            };
+
+            const syncTicketToOwnerPortal = (ticket, actionLabel) => {
+                try {
+                    localStorage.setItem('asn_active_ticket', JSON.stringify(ticket));
+
+                    const existing = JSON.parse(localStorage.getItem('asn_bookings') || '[]');
+                    const idx = existing.findIndex(b => b.ref === ticket.ref);
+                    if (idx >= 0) existing[idx] = ticket;
+                    else existing.unshift(ticket);
+                    localStorage.setItem('asn_bookings', JSON.stringify(existing));
+
+                    const tickets = JSON.parse(localStorage.getItem('asn_tickets') || '[]');
+                    const tIdx = tickets.findIndex(t => t.ref === ticket.ref);
+                    if (tIdx >= 0) tickets[tIdx] = ticket;
+                    else tickets.unshift(ticket);
+                    localStorage.setItem('asn_tickets', JSON.stringify(tickets));
+
+                    const acts = JSON.parse(localStorage.getItem('asn_activities') || '[]');
+                    acts.unshift({
+                        customer: ticket.customer,
+                        action: actionLabel,
+                        time: 'Just now',
+                        icon: 'bolt',
+                        tone: 'text-primary-container'
+                    });
+                    localStorage.setItem('asn_activities', JSON.stringify(acts));
+                    syncChannel?.postMessage({ type: 'booking_created', ref: ticket.ref, ticket });
+                } catch (_) {}
+            };
+
+            renderTicket(activeTicket);
+
+            paymentOptionBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    paymentOptionBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    selectedPaymentMethod = btn.dataset.method || 'UPI Instant';
+                    if (paySelectedLabel) paySelectedLabel.textContent = selectedPaymentMethod;
+                    if (paymentDetailBox) paymentDetailBox.textContent = btn.dataset.detail || '';
+                    activeTicket.paymentMethod = selectedPaymentMethod;
+                    if (sendEmailBtn) sendEmailBtn.href = buildEmailHref(activeTicket);
+                });
+            });
+
+            completePaymentBtn?.addEventListener('click', () => {
+                const isPayOnPickup = selectedPaymentMethod === 'Pay on Pickup';
+                activeTicket.paymentMethod = selectedPaymentMethod;
+                activeTicket.paymentStatus = isPayOnPickup ? 'Pay on Pickup' : 'Paid';
+                activeTicket.status = isPayOnPickup ? 'Confirmed (Pay on Pickup)' : 'Confirmed & Paid';
+
+                renderTicket(activeTicket);
+                syncTicketToOwnerPortal(
+                    activeTicket,
+                    `Ticket ${activeTicket.ref} ${activeTicket.paymentStatus} via ${selectedPaymentMethod} (${activeTicket.fare})`
+                );
+
+                if (paymentStatusMsg) {
+                    paymentStatusMsg.textContent = isPayOnPickup
+                        ? `Pay on Pickup locked for ${activeTicket.ref}. Updated ticket sent to Owner Portal, ${activeTicket.email}, and ${activeTicket.phone}.`
+                        : `Payment received via ${selectedPaymentMethod}! Paid ticket ${activeTicket.ref} sent to Owner Portal, ${activeTicket.email}, and ${activeTicket.phone}.`;
+                }
+            });
+        });
+    </script>
+
+
+</body></html>
